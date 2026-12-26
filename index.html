@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIDHO TASKMANAGER | Rekap Tugas Kuliah</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+<header class="app-header">
+
+    <!-- IDENTITAS APLIKASI -->
+    <div class="brand">
+        <img
+            src="assets/logo.jpg"
+            alt="Logo R-TASK"
+            class="brand-logo"
+        >
+
+        <div class="brand-info">
+            <p class="brand-tagline">
+                SMART ACADEMIC MANAGEMENT SYSTEM
+            </p>
+
+            <h1>R-TASK 2026</h1>
+
+            <p class="brand-subtitle">
+                Ilmu Komputer · Semester 1
+            </p>
+        </div>
+    </div>
+
+    <!-- TOMBOL AKSI -->
+    <div class="header-actions">
+        <button class="btn-csv" onclick="exportCSV()">
+            <span>↓</span> Ekspor CSV
+        </button>
+
+        <button class="btn-print" onclick="window.print()">
+            <span>▤</span> Cetak
+        </button>
+    </div>
+
+</header>
+
+        <section class="hero">
+            <h2>Kelola Tugas Kuliahmu</h2>
+            <p>Catat, pantau, dan kelola seluruh tugas dalam satu tempat.</p>
+        </section>
+
+        <section class="stats">
+            <div class="stat">
+                <span>Total Tugas</span>
+                <h2 id="total">0</h2>
+            </div>
+            <div class="stat">
+                <span>Belum Dikerjakan</span>
+                <h2 id="todo">0</h2>
+            </div>
+            <div class="stat">
+                <span>Sedang Proses</span>
+                <h2 id="doing">0</h2>
+            </div>
+            <div class="stat">
+                <span>Selesai</span>
+                <h2 id="done">0</h2>
+            </div>
+        </section>
+
+        <main class="layout">
+
+            <!-- FORM INPUT TUGAS -->
+            <section class="panel">
+                <h3 id="formTitle">+ Tambah Tugas Baru</h3>
+
+                <form id="taskForm">
+                    <input type="hidden" id="editId">
+
+                    <label>Mata Kuliah</label>
+                    <select id="course" required>
+                        <option value="">Pilih Mata Kuliah</option>
+                        <option>Struktur Data</option>
+                        <option>Algoritma dan Pemrograman</option>
+                        <option>Matematika Diskrit</option>
+                        <option>Bahasa Inggris</option>
+                        <option>Aljabar Linier</option>
+                        <option>PPKn</option>
+                        <option>Aqidah Islamiyyah</option>
+                    </select>
+
+                    <label>Tema / Judul Tugas</label>
+                    <input type="text" id="topic"
+                        placeholder="Masukkan judul tugas" required>
+
+                    <div class="form-grid">
+                        <div>
+                            <label>Tanggal Info Turun</label>
+                            <input type="date" id="announced">
+                        </div>
+                        <div>
+                            <label>Deadline</label>
+                            <input type="date" id="deadline">
+                        </div>
+                    </div>
+
+                    <label>Bentuk Tugas</label>
+                    <select id="type">
+                        <option value="">Pilih Bentuk Tugas</option>
+                        <option>Individu</option>
+                        <option>Kelompok</option>
+                        <option>Praktik / Coding</option>
+                        <option>Makalah / Laporan</option>
+                        <option>Presentasi</option>
+                        <option>Quiz / Ujian</option>
+                    </select>
+
+                    <label>Penjelasan Tugas</label>
+                    <textarea id="details"
+                        placeholder="Jelaskan ketentuan dan cara pengerjaan tugas..."></textarea>
+
+                    <label>Link Referensi / Pengumpulan</label>
+                    <input type="url" id="link"
+                        placeholder="https://...">
+
+                    <label>Status Pengerjaan</label>
+                    <select id="status">
+                        <option>Belum dikerjakan</option>
+                        <option>Sedang dikerjakan</option>
+                        <option>Selesai</option>
+                        <option>Sudah dikumpulkan</option>
+                    </select>
+
+                    <label>Kelompok / PJ</label>
+                    <input type="text" id="group"
+                        placeholder="Nama kelompok atau PJ">
+
+                    <div class="form-buttons">
+                        <button type="submit" class="primary" id="saveBtn">
+                            Simpan Tugas
+                        </button>
+                        <button type="reset" id="resetBtn">
+                            Bersihkan
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- DAFTAR TUGAS -->
+            <section class="panel">
+                <h3>Daftar Tugas</h3>
+
+                <div class="filters">
+                    <input type="text" id="search"
+                        placeholder="Cari tugas...">
+
+                    <select id="filterCourse">
+                        <option value="">Semua Mata Kuliah</option>
+                        <option>Struktur Data</option>
+                        <option>Algoritma dan Pemrograman</option>
+                        <option>Matematika Diskrit</option>
+                        <option>Bahasa Inggris</option>
+                        <option>Aljabar Linier</option>
+                        <option>PPKn</option>
+                        <option>Aqidah Islamiyyah</option>
+                    </select>
+
+                    <select id="filterStatus">
+                        <option value="">Semua Status</option>
+                        <option>Belum dikerjakan</option>
+                        <option>Sedang dikerjakan</option>
+                        <option>Selesai</option>
+                        <option>Sudah dikumpulkan</option>
+                    </select>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mata Kuliah / Tema</th>
+                                <th>Tanggal Info</th>
+                                <th>Deadline</th>
+                                <th>Penjelasan</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="taskRows"></tbody>
+                    </table>
+
+                    <div id="empty" class="empty">
+                        Belum ada tugas yang ditambahkan.
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer>
+            RIDHO TASKMANAGER © 2026 · Personal Academic Task Management System
+        </footer>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
