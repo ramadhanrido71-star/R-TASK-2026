@@ -103,57 +103,53 @@ function render() {
             statusClass = "selesai";
         }
 
+        const id = escapeHTML(t.id);
+
         return `
-        <tr>
-            <td>
-                <strong>${escapeHTML(t.course)}</strong>
-                <br>
-                ${escapeHTML(t.topic)}
-                <br>
-                <small>${escapeHTML(t.type)}</small>
-            </td>
+            <li>
+                <article class="task-card">
+                    <header class="task-heading">
+                        <div>
+                            <p class="task-course">${escapeHTML(t.course)}</p>
+                            <h3>${escapeHTML(t.topic)}</h3>
+                        </div>
+                        <span class="badge ${statusClass}">${escapeHTML(t.status)}</span>
+                    </header>
 
-            <td>${formatDate(t.announced)}</td>
+                    <dl class="task-meta">
+                        <div><dt>Tanggal Info</dt><dd>${formatDate(t.announced)}</dd></div>
+                        <div><dt>Deadline</dt><dd>${formatDate(t.deadline)}</dd></div>
+                        ${t.type ? `<div><dt>Bentuk Tugas</dt><dd>${escapeHTML(t.type)}</dd></div>` : ""}
+                        ${t.group ? `<div><dt>Kelompok / PJ</dt><dd>${escapeHTML(t.group)}</dd></div>` : ""}
+                    </dl>
 
-            <td>${formatDate(t.deadline)}</td>
+                    ${t.details ? `<p class="task-details">${escapeHTML(t.details)}</p>` : ""}
+                    ${t.link ? `
+                        <a class="task-link" href="${escapeHTML(t.link)}" target="_blank" rel="noopener">
+                            <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg>
+                            Buka Referensi
+                        </a>
+                    ` : ""}
 
-            <td>
-                ${escapeHTML(t.details || "-")}
-                ${t.link ? `
-                    <br>
-                    <a href="${escapeHTML(t.link)}"
-                       target="_blank"
-                       rel="noopener"
-                       style="color:#29c6d3">
-                       Buka Referensi
-                    </a>
-                ` : ""}
-            </td>
-
-            <td>
-                <span class="badge ${statusClass}">
-                    ${escapeHTML(t.status)}
-                </span>
-            </td>
-
-            <td>
-                <div class="actions">
-                    <button data-edit="${t.id}">
-                        Edit
-                    </button>
-
-                    <button data-delete="${t.id}">
-                        Hapus
-                    </button>
-                </div>
-            </td>
-        </tr>
+                    <div class="actions">
+                        <button type="button" data-edit="${id}">
+                            <svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg> Edit
+                        </button>
+                        <button type="button" class="delete-button" data-delete="${id}">
+                            <svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg> Hapus
+                        </button>
+                    </div>
+                </article>
+            </li>
         `;
 
     }).join("");
 
-    $("empty").style.display =
-        filtered.length ? "none" : "block";
+    $("empty").hidden = filtered.length > 0;
+    $("emptyAdd").hidden = tasks.length > 0;
+    $("emptyMessage").textContent = tasks.length
+        ? "Tidak ada tugas yang cocok dengan pencarian atau filter."
+        : "Belum ada tugas yang ditambahkan.";
 
     document.querySelectorAll("[data-edit]").forEach(button => {
         button.onclick = () => editTask(button.dataset.edit);
@@ -162,17 +158,6 @@ function render() {
     document.querySelectorAll("[data-delete]").forEach(button => {
         button.onclick = () => deleteTask(button.dataset.delete);
     });
-}
-
-// RESET FORM
-function clearForm() {
-    $("taskForm").reset();
-
-    $("editId").value = "";
-
-    $("formTitle").textContent = "+ Tambah Tugas Baru";
-
-    $("saveBtn").textContent = "Simpan Tugas";
 }
 
 // TAMBAH DAN EDIT TUGAS
@@ -203,7 +188,8 @@ $("taskForm").addEventListener("submit", function(e) {
     }
 
     save();
-    clearForm();
+    $("taskForm").reset();
+    $("formFeedback").textContent = id ? "Perubahan disimpan." : "Tugas ditambahkan.";
 
 });
 
@@ -220,14 +206,12 @@ function editTask(id) {
 
     $("editId").value = id;
 
-    $("formTitle").textContent = "Edit Tugas";
-
+    $("formTitleText").textContent = "Edit Tugas";
     $("saveBtn").textContent = "Simpan Perubahan";
+    $("formFeedback").textContent = "";
 
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
+    $("formTitle").focus({ preventScroll: true });
+    $("tambah").scrollIntoView();
 
 }
 
@@ -252,32 +236,21 @@ function deleteTask(id) {
 });
 
 // BERSIHKAN FORM
-$("resetBtn").addEventListener("click", () => {
-
-    setTimeout(clearForm, 0);
-
+$("taskForm").addEventListener("reset", () => {
+    $("editId").value = "";
+    $("formTitleText").textContent = "Tambah Tugas Baru";
+    $("saveBtn").textContent = "Simpan Tugas";
+    $("formFeedback").textContent = "";
 });
 
 // EKSPOR CSV
 $("exportBtn").addEventListener("click", () => {
 
-    const columns = [
-        "course",
-        "topic",
-        "announced",
-        "deadline",
-        "type",
-        "details",
-        "link",
-        "status",
-        "group"
-    ];
-
     const csv = [
-        columns.join(","),
+        fields.join(","),
 
         ...tasks.map(task =>
-            columns.map(key =>
+            fields.map(key =>
                 '"' + String(task[key] || "")
                     .replace(/"/g, '""') + '"'
             ).join(",")
@@ -297,11 +270,38 @@ $("exportBtn").addEventListener("click", () => {
     a.href = url;
     a.download = "rekap-tugas-kuliah.csv";
 
+    document.body.append(a);
     a.click();
+    a.remove();
 
     URL.revokeObjectURL(url);
 
 });
 
+$("printBtn").addEventListener("click", () => window.print());
+
+const navLinks = Array.from(document.querySelectorAll(".bottom-nav a"));
+const navSections = navLinks.map(link => $(link.hash.slice(1)));
+
+function updateNavigation() {
+    const atBottom = window.scrollY > 0 &&
+        Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+    const active = atBottom ? navLinks.length - 1 : navSections.findLastIndex(
+        section => section.getBoundingClientRect().top <= window.innerHeight / 3
+    );
+
+    navLinks.forEach((link, index) => {
+        if (index === active) {
+            link.setAttribute("aria-current", "location");
+        } else {
+            link.removeAttribute("aria-current");
+        }
+    });
+}
+
+window.addEventListener("scroll", updateNavigation, { passive: true });
+window.addEventListener("resize", updateNavigation);
+
 // JALANKAN WEBSITE
 render();
+updateNavigation();
