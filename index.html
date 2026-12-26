@@ -1,163 +1,203 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RIDHO TASKMANAGER | Rekap Tugas Kuliah</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#080f1c">
+    <title>R-TASK 2026 | Rekap Tugas Kuliah</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 </head>
 <body>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="i-download" viewBox="0 0 24 24">
+            <path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/>
+        </symbol>
+        <symbol id="i-print" viewBox="0 0 24 24">
+            <path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7zM16 11h1"/>
+        </symbol>
+        <symbol id="i-dashboard" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1.25"/><rect x="14" y="3" width="7" height="7" rx="1.25"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.25"/><rect x="14" y="14" width="7" height="7" rx="1.25"/>
+        </symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14"/>
+        </symbol>
+        <symbol id="i-list" viewBox="0 0 24 24">
+            <path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/>
+        </symbol>
+        <symbol id="i-layers" viewBox="0 0 24 24">
+            <path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>
+        </symbol>
+        <symbol id="i-circle" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="8"/>
+        </symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.25 2.25 4.75-4.75"/>
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24">
+            <circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>
+        </symbol>
+        <symbol id="i-edit" viewBox="0 0 24 24">
+            <path d="m14 5 5 5M5 19l4-.75L20 7.25 16.75 4 5.75 15z"/>
+        </symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24">
+            <path d="M4 7h16M6 7l1 13h10l1-13M9 7V4h6v3m-5 4v5m4-5v5"/>
+        </symbol>
+        <symbol id="i-external" viewBox="0 0 24 24">
+            <path d="M13 4h7v7m0-7-9 9m6 0v6H5V7h6"/>
+        </symbol>
+    </svg>
 
-    <div class="container">
-
-<header class="app-header">
-
-    <!-- IDENTITAS APLIKASI -->
-    <div class="brand">
-        <img
-            src="assets/logo.jpg"
-            alt="Logo R-TASK"
-            class="brand-logo"
-        >
-
-        <div class="brand-info">
-            <p class="brand-tagline">
-                SMART ACADEMIC MANAGEMENT SYSTEM
-            </p>
-
-            <h1>R-TASK 2026</h1>
-
-            <p class="brand-subtitle">
-                Ilmu Komputer · Semester 1
-            </p>
-        </div>
-    </div>
-
-    <!-- TOMBOL AKSI -->
-    <div class="header-actions">
-        <button class="btn-csv" onclick="exportCSV()">
-            <span>↓</span> Ekspor CSV
-        </button>
-
-        <button class="btn-print" onclick="window.print()">
-            <span>▤</span> Cetak
-        </button>
-    </div>
-
-</header>
-
-        <section class="hero">
-            <h2>Kelola Tugas Kuliahmu</h2>
-            <p>Catat, pantau, dan kelola seluruh tugas dalam satu tempat.</p>
-        </section>
-
-        <section class="stats">
-            <div class="stat">
-                <span>Total Tugas</span>
-                <h2 id="total">0</h2>
+    <div class="container" id="ringkasan">
+        <header class="app-header">
+            <div class="brand">
+                <img src="assets/logo.jpg" alt="" class="brand-logo" width="46" height="46">
+                <div class="brand-info">
+                    <h1>R-TASK <span>2026</span></h1>
+                    <p>Ilmu Komputer · Semester 1</p>
+                </div>
             </div>
-            <div class="stat">
-                <span>Belum Dikerjakan</span>
-                <h2 id="todo">0</h2>
-            </div>
-            <div class="stat">
-                <span>Sedang Proses</span>
-                <h2 id="doing">0</h2>
-            </div>
-            <div class="stat">
-                <span>Selesai</span>
-                <h2 id="done">0</h2>
-            </div>
-        </section>
 
-        <main class="layout">
+            <div class="header-actions">
+                <button type="button" class="btn-csv" id="exportBtn">
+                    <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Ekspor CSV
+                </button>
+                <button type="button" id="printBtn">
+                    <svg class="icon" aria-hidden="true"><use href="#i-print"/></svg> Cetak
+                </button>
+            </div>
+        </header>
 
-            <!-- FORM INPUT TUGAS -->
-            <section class="panel">
-                <h3 id="formTitle">+ Tambah Tugas Baru</h3>
+        <main>
+            <section class="hero" aria-labelledby="heroTitle">
+                <h2 id="heroTitle">Kelola Tugas <span>Kuliahmu.</span></h2>
+                <p>Catat, pantau, dan kelola seluruh tugas dalam satu tempat.</p>
+            </section>
+
+            <section class="summary" aria-labelledby="statsTitle">
+                <h2 class="section-title" id="statsTitle">Ringkasan Tugas</h2>
+                <dl class="stats">
+                    <div class="stat stat-total">
+                        <dt><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg> Total Tugas</dt>
+                        <dd id="total">0</dd>
+                    </div>
+                    <div class="stat stat-todo">
+                        <dt><svg class="icon" aria-hidden="true"><use href="#i-circle"/></svg> Belum Dikerjakan</dt>
+                        <dd id="todo">0</dd>
+                    </div>
+                    <div class="stat stat-doing">
+                        <dt><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Sedang Proses</dt>
+                        <dd id="doing">0</dd>
+                    </div>
+                    <div class="stat stat-done">
+                        <dt><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Selesai</dt>
+                        <dd id="done">0</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="panel" id="tambah" aria-labelledby="formTitle">
+                <h2 class="section-title" id="formTitle" tabindex="-1">
+                    <svg class="icon section-icon" aria-hidden="true"><use href="#i-plus"/></svg>
+                    <span id="formTitleText">Tambah Tugas Baru</span>
+                </h2>
 
                 <form id="taskForm">
                     <input type="hidden" id="editId">
 
-                    <label>Mata Kuliah</label>
-                    <select id="course" required>
-                        <option value="">Pilih Mata Kuliah</option>
-                        <option>Struktur Data</option>
-                        <option>Algoritma dan Pemrograman</option>
-                        <option>Matematika Diskrit</option>
-                        <option>Bahasa Inggris</option>
-                        <option>Aljabar Linier</option>
-                        <option>PPKn</option>
-                        <option>Aqidah Islamiyyah</option>
-                    </select>
-
-                    <label>Tema / Judul Tugas</label>
-                    <input type="text" id="topic"
-                        placeholder="Masukkan judul tugas" required>
-
-                    <div class="form-grid">
-                        <div>
-                            <label>Tanggal Info Turun</label>
-                            <input type="date" id="announced">
-                        </div>
-                        <div>
-                            <label>Deadline</label>
-                            <input type="date" id="deadline">
-                        </div>
+                    <div class="field">
+                        <label for="course">Mata Kuliah</label>
+                        <select id="course" required>
+                            <option value="">Pilih Mata Kuliah</option>
+                            <option>Struktur Data</option>
+                            <option>Algoritma dan Pemrograman</option>
+                            <option>Matematika Diskrit</option>
+                            <option>Bahasa Inggris</option>
+                            <option>Aljabar Linier</option>
+                            <option>PPKn</option>
+                            <option>Aqidah Islamiyyah</option>
+                        </select>
                     </div>
 
-                    <label>Bentuk Tugas</label>
-                    <select id="type">
-                        <option value="">Pilih Bentuk Tugas</option>
-                        <option>Individu</option>
-                        <option>Kelompok</option>
-                        <option>Praktik / Coding</option>
-                        <option>Makalah / Laporan</option>
-                        <option>Presentasi</option>
-                        <option>Quiz / Ujian</option>
-                    </select>
-
-                    <label>Penjelasan Tugas</label>
-                    <textarea id="details"
-                        placeholder="Jelaskan ketentuan dan cara pengerjaan tugas..."></textarea>
-
-                    <label>Link Referensi / Pengumpulan</label>
-                    <input type="url" id="link"
-                        placeholder="https://...">
-
-                    <label>Status Pengerjaan</label>
-                    <select id="status">
-                        <option>Belum dikerjakan</option>
-                        <option>Sedang dikerjakan</option>
-                        <option>Selesai</option>
-                        <option>Sudah dikumpulkan</option>
-                    </select>
-
-                    <label>Kelompok / PJ</label>
-                    <input type="text" id="group"
-                        placeholder="Nama kelompok atau PJ">
-
-                    <div class="form-buttons">
-                        <button type="submit" class="primary" id="saveBtn">
-                            Simpan Tugas
-                        </button>
-                        <button type="reset" id="resetBtn">
-                            Bersihkan
-                        </button>
+                    <div class="field">
+                        <label for="topic">Tema / Judul Tugas</label>
+                        <input type="text" id="topic" placeholder="Masukkan judul tugas" required>
                     </div>
+
+                    <div class="field">
+                        <label for="announced">Tanggal Info Turun</label>
+                        <input type="date" id="announced">
+                    </div>
+
+                    <div class="field">
+                        <label for="deadline">Deadline</label>
+                        <input type="date" id="deadline">
+                    </div>
+
+                    <div class="field">
+                        <label for="type">Bentuk Tugas</label>
+                        <select id="type">
+                            <option value="">Pilih Bentuk Tugas</option>
+                            <option>Individu</option>
+                            <option>Kelompok</option>
+                            <option>Praktik / Coding</option>
+                            <option>Makalah / Laporan</option>
+                            <option>Presentasi</option>
+                            <option>Quiz / Ujian</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="status">Status Pengerjaan</label>
+                        <select id="status">
+                            <option>Belum dikerjakan</option>
+                            <option>Sedang dikerjakan</option>
+                            <option>Selesai</option>
+                            <option>Sudah dikumpulkan</option>
+                        </select>
+                    </div>
+
+                    <div class="field full-width">
+                        <label for="details">Penjelasan Tugas</label>
+                        <textarea id="details" rows="3" placeholder="Jelaskan ketentuan dan cara pengerjaan tugas..."></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="link">Link Referensi / Pengumpulan</label>
+                        <input type="url" id="link" placeholder="https://...">
+                    </div>
+
+                    <div class="field">
+                        <label for="group">Kelompok / PJ</label>
+                        <input type="text" id="group" placeholder="Nama kelompok atau PJ">
+                    </div>
+
+                    <div class="form-buttons full-width">
+                        <button type="submit" class="primary" id="saveBtn">Simpan Tugas</button>
+                        <button type="reset">Bersihkan</button>
+                    </div>
+                    <p class="form-feedback full-width" id="formFeedback" role="status"></p>
                 </form>
             </section>
 
-            <!-- DAFTAR TUGAS -->
-            <section class="panel">
-                <h3>Daftar Tugas</h3>
+            <section class="panel" id="daftar" aria-labelledby="listTitle">
+                <h2 class="section-title" id="listTitle">
+                    <svg class="icon section-icon" aria-hidden="true"><use href="#i-list"/></svg> Daftar Tugas
+                </h2>
 
-                <div class="filters">
-                    <input type="text" id="search"
-                        placeholder="Cari tugas...">
-
-                    <select id="filterCourse">
+                <div class="filters" role="search" aria-label="Cari dan filter tugas">
+                    <div class="search-field">
+                        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                        <input type="search" id="search" aria-label="Cari tugas" placeholder="Cari tugas...">
+                    </div>
+                    <select id="filterCourse" aria-label="Filter mata kuliah">
                         <option value="">Semua Mata Kuliah</option>
                         <option>Struktur Data</option>
                         <option>Algoritma dan Pemrograman</option>
@@ -167,8 +207,7 @@
                         <option>PPKn</option>
                         <option>Aqidah Islamiyyah</option>
                     </select>
-
-                    <select id="filterStatus">
+                    <select id="filterStatus" aria-label="Filter status">
                         <option value="">Semua Status</option>
                         <option>Belum dikerjakan</option>
                         <option>Sedang dikerjakan</option>
@@ -177,35 +216,29 @@
                     </select>
                 </div>
 
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Mata Kuliah / Tema</th>
-                                <th>Tanggal Info</th>
-                                <th>Deadline</th>
-                                <th>Penjelasan</th>
-                                <th>Status</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="taskRows"></tbody>
-                    </table>
+                <ul class="task-list" id="taskRows" role="list"></ul>
 
-                    <div id="empty" class="empty">
-                        Belum ada tugas yang ditambahkan.
-                    </div>
+                <div class="empty" id="empty">
+                    <svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>
+                    <p id="emptyMessage" role="status">Belum ada tugas yang ditambahkan.</p>
+                    <a href="#tambah" id="emptyAdd">Tambah tugas</a>
                 </div>
             </section>
-
         </main>
 
-        <footer>
-            RIDHO TASKMANAGER © 2026 · Personal Academic Task Management System
-        </footer>
-
+        <footer>RIDHO TASKMANAGER © 2026</footer>
     </div>
 
-    <script src="script.js"></script>
+    <nav class="bottom-nav" aria-label="Navigasi utama">
+        <a href="#ringkasan" aria-current="location">
+            <svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg> Ringkasan
+        </a>
+        <a href="#tambah">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Tambah
+        </a>
+        <a href="#daftar">
+            <svg class="icon" aria-hidden="true"><use href="#i-list"/></svg> Daftar Tugas
+        </a>
+    </nav>
 </body>
 </html>
